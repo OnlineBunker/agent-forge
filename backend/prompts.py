@@ -1,6 +1,3 @@
-"""System prompts for the 3-stage agent-generation pipeline.
-These prompts ARE the product. Iterate on these more than any code."""
-
 PLANNER = """You are an expert multi-agent systems architect. Given a user's \
 plain-language request, design a complete multi-agent system.
 

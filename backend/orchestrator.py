@@ -1,9 +1,3 @@
-"""3-stage pipeline. Uses a real LLM if a provider key is set; otherwise
-falls back to the intelligent offline mock engine so the app always runs.
-
-Each provider uses its own native SDK: google-genai for Gemini, groq for
-Groq, anthropic for Anthropic, openai for OpenAI. Only the active
-provider's library is imported."""
 from __future__ import annotations
 import os, sys, json, asyncio
 import mock_engine as mock

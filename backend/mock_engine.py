@@ -1,6 +1,3 @@
-"""Heuristic offline generator. Produces a believable AgentSystemSpec for ANY
-prompt without an API key — this is your demo-safety net. If a real LLM key is
-configured, orchestrator.py uses the LLM instead and this is never called."""
 from __future__ import annotations
 import re
 

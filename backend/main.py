@@ -1,4 +1,3 @@
-"""Agent Forge backend — FastAPI. Two real endpoints + examples."""
 from __future__ import annotations
 import io, json, uuid, zipfile
 from fastapi import FastAPI
