@@ -53,7 +53,7 @@ export default function Terminal({
       </div>
       <div
         ref={ref}
-        className="flex-1 overflow-auto p-3 font-mono text-[11px] leading-relaxed"
+        className="min-h-0 flex-1 overflow-auto p-3 font-mono text-[11px] leading-relaxed"
       >
         {lines.length === 0 && (
           <span className="text-forge-dim">$ waiting for build…</span>

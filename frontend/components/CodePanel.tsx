@@ -16,9 +16,16 @@ export default function CodePanel({ code }: { code?: string }) {
     const step = Math.max(3, Math.floor(code.length / 240));
     const t = setInterval(() => {
       i += step;
+      if (i >= code.length) {
+        setShown(code);
+        clearInterval(t);
+        requestAnimationFrame(() => {
+          if (ref.current) ref.current.scrollTop = 0;
+        });
+        return;
+      }
       setShown(code.slice(0, i));
       if (ref.current) ref.current.scrollTop = ref.current.scrollHeight;
-      if (i >= code.length) clearInterval(t);
     }, 16);
     return () => clearInterval(t);
   }, [code]);
@@ -43,7 +50,7 @@ export default function CodePanel({ code }: { code?: string }) {
       </div>
       <pre
         ref={ref}
-        className="flex-1 overflow-auto p-4 text-[11.5px] leading-relaxed text-gray-300"
+        className="min-h-0 flex-1 overflow-auto p-4 text-[11.5px] leading-relaxed text-gray-300"
       >
         {shown || (
           <span className="text-forge-dim">// generating code…</span>

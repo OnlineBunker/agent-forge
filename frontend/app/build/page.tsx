@@ -166,11 +166,11 @@ export default function Build() {
         </section>
 
         {/* right: code over terminal */}
-        <section className="col-span-4 flex flex-col">
-          <div className="h-1/2 border-b border-forge-line">
+        <section className="col-span-4 flex min-h-0 flex-col">
+          <div className="min-h-0 flex-1 border-b border-forge-line">
             <CodePanel code={spec.code} />
           </div>
-          <div className="h-1/2">
+          <div className="min-h-0 flex-1">
             <Terminal
               sim={spec.simulation}
               onAgent={(n) => setActiveAgent(agentByNode(n))}
