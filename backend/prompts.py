@@ -32,10 +32,10 @@ Rules:
 CODEGEN = """You are a senior Python engineer. Given a multi-agent system spec \
 (JSON), generate a single runnable Python file using a LangGraph-style \
 structure:
-- A TypedDict `AgentState` holding all memory schema keys.
-- One function per agent: def agent_name(state: AgentState) -> AgentState.
-- A StateGraph wiring nodes and edges, with conditional edges for decision
-  nodes.
+- A TypedDict `AgentState` containing EVERY key from `memory.schema`.
+- One function per agent matching its exact `id`: `def <agent_id>(state: AgentState) -> AgentState`.
+- A `build_graph()` using `StateGraph(AgentState)` that registers EVERY `agent.id` via `g.add_node("<agent_id>", <agent_id>)`.
+- For EVERY node with `type == "decision"`, wire its outgoing branches using `g.add_conditional_edges("<decision_node_id>", route_fn, {...})`.
 - Realistic tool stubs with docstrings and TODO comments.
 - A `if __name__ == "__main__":` block that invokes the graph.
 Output ONLY Python code, no explanation, no markdown fences. Make it look
@@ -50,3 +50,13 @@ spec. Produce a realistic execution trace as a JSON array ONLY:
 - Include exactly one warning + recovery to feel authentic.
 - End with a success summary line.
 Output ONLY the JSON array, no prose, no markdown fences."""
+
+REFINE_PLAN = """You are an expert multi-agent systems architect. Given an existing \
+multi-agent system spec (JSON) and a user's refinement instruction, return the UPDATED \
+complete system spec as valid JSON ONLY (matching the exact schema of the input spec: \
+analysis, agents, tools, workflow, memory).
+
+Rules:
+- Preserve existing working agents, tools, and memory keys unless the refinement asks to change or remove them.
+- Ensure workflow.nodes still has "start" and "end", zero orphan nodes, valid agentId/writtenBy refs, and >= 2 outgoing edges on any "decision" node.
+- Output ONLY valid JSON, no prose, no markdown fences."""

@@ -1,0 +1,526 @@
+{
+  "summary": {
+    "mode": "mock",
+    "provider": "offline-mock",
+    "prompts": 30,
+    "schema_conformance_pct": 100.0,
+    "graph_integrity_pct": 100.0,
+    "ast_compile_pct": 100.0,
+    "isomorphism_pct": 0.0,
+    "trace_grounding_pct": 100.0,
+    "latency_p50_ms": 0.02,
+    "latency_p95_ms": 0.04
+  },
+  "results": [
+    {
+      "id": "devops-01",
+      "domain": "devops",
+      "mode": "mock",
+      "latency_ms": 0.05,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "devops-02",
+      "domain": "devops",
+      "mode": "mock",
+      "latency_ms": 0.04,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "devops-03",
+      "domain": "devops",
+      "mode": "mock",
+      "latency_ms": 0.03,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "devops-04",
+      "domain": "devops",
+      "mode": "mock",
+      "latency_ms": 0.03,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "devops-05",
+      "domain": "devops",
+      "mode": "mock",
+      "latency_ms": 0.04,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "research-01",
+      "domain": "research",
+      "mode": "mock",
+      "latency_ms": 0.03,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "research-02",
+      "domain": "research",
+      "mode": "mock",
+      "latency_ms": 0.03,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "research-03",
+      "domain": "research",
+      "mode": "mock",
+      "latency_ms": 0.03,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "research-04",
+      "domain": "research",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "research-05",
+      "domain": "research",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "support-01",
+      "domain": "support",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "support-02",
+      "domain": "support",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "support-03",
+      "domain": "support",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "support-04",
+      "domain": "support",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "support-05",
+      "domain": "support",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "data-01",
+      "domain": "data",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "data-02",
+      "domain": "data",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "data-03",
+      "domain": "data",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "data-04",
+      "domain": "data",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "data-05",
+      "domain": "data",
+      "mode": "mock",
+      "latency_ms": 0.03,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "finance-01",
+      "domain": "finance",
+      "mode": "mock",
+      "latency_ms": 0.03,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "finance-02",
+      "domain": "finance",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "finance-03",
+      "domain": "finance",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "finance-04",
+      "domain": "finance",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "finance-05",
+      "domain": "finance",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "hitl-01",
+      "domain": "hitl",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "hitl-02",
+      "domain": "hitl",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "hitl-03",
+      "domain": "hitl",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "hitl-04",
+      "domain": "hitl",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    },
+    {
+      "id": "hitl-05",
+      "domain": "hitl",
+      "mode": "mock",
+      "latency_ms": 0.02,
+      "fallbacks": 0,
+      "schema_ok": true,
+      "graph_ok": true,
+      "ast_ok": true,
+      "iso_ok": false,
+      "iso_parts": {
+        "state_keys": true,
+        "agent_nodes": true,
+        "decision_edges": false
+      },
+      "trace_ok": true
+    }
+  ]
+}

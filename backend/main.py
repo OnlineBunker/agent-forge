@@ -1,16 +1,19 @@
 from __future__ import annotations
-import io, json, uuid, zipfile
+import json
+import uuid
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse, JSONResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-from orchestrator import run_pipeline, PROVIDER
+from pydantic import BaseModel, field_validator
+import compilers
+import exporter
+from orchestrator import PROVIDER, run_pipeline, run_refine_pipeline
+import store
 
 app = FastAPI(title="Agent Forge")
 app.add_middleware(CORSMiddleware, allow_origins=["*"],
                    allow_methods=["*"], allow_headers=["*"])
-
-MEMORY: dict[str, dict] = {}
+store.init_db()
 
 EXAMPLES = [
     "Build an AI agent that summarizes GitHub issues and sends Slack "
@@ -26,11 +29,62 @@ EXAMPLES = [
 
 class GenReq(BaseModel):
     prompt: str
+    provider: str | None = None
+    model: str | None = None
+    api_key: str | None = None
+
+    @field_validator("prompt")
+    @classmethod
+    def prompt_not_blank(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("prompt cannot be blank")
+        return v
+
+
+class RefineReq(BaseModel):
+    instruction: str
+    provider: str | None = None
+    model: str | None = None
+    api_key: str | None = None
+
+    @field_validator("instruction")
+    @classmethod
+    def instruction_not_blank(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("instruction cannot be blank")
+        return v
+
+
+def _sse_response(sid: str, prompt: str, events_iter, parent_id: str | None = None):
+    async def stream():
+        spec: dict = {"id": sid, "prompt": prompt}
+        if parent_id:
+            spec["parent_id"] = parent_id
+        try:
+            async for ev in events_iter:
+                d = ev.get("data")
+                if isinstance(d, dict):
+                    spec.update(d)
+                ev_out = dict(ev)
+                ev_out["id"] = sid
+                yield f"data: {json.dumps(ev_out)}\n\n"
+            store.save_spec(sid, spec)
+            yield f"data: {json.dumps({'stage': 'stored', 'id': sid})}\n\n"
+        except Exception as e:
+            yield f"data: {json.dumps({'stage': 'error', 'status': 'error', 'id': sid, 'error': f'{type(e).__name__}: {e}'})}\n\n"
+
+    return StreamingResponse(stream(), media_type="text/event-stream")
 
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "mode": PROVIDER or "demo (offline mock)"}
+    return {
+        "ok": True,
+        "mode": PROVIDER or "demo (offline mock)",
+        "providers": ["auto", "mock", "gemini", "groq", "anthropic", "openai", "ollama"],
+    }
 
 
 @app.get("/api/examples")
@@ -41,32 +95,57 @@ def examples():
 @app.post("/api/generate")
 async def generate(req: GenReq):
     sid = str(uuid.uuid4())
+    return _sse_response(
+        sid,
+        req.prompt,
+        run_pipeline(req.prompt, provider=req.provider, model=req.model, api_key=req.api_key),
+    )
 
-    async def stream():
-        spec: dict = {"id": sid, "prompt": req.prompt}
-        async for ev in run_pipeline(req.prompt):
-            d = ev.get("data")
-            if isinstance(d, dict):
-                spec.update(d)
-            ev_out = dict(ev)
-            ev_out["id"] = sid
-            yield f"data: {json.dumps(ev_out)}\n\n"
-        MEMORY[sid] = spec
-        yield f"data: {json.dumps({'stage': 'stored', 'id': sid})}\n\n"
 
-    return StreamingResponse(stream(), media_type="text/event-stream")
+@app.post("/api/refine/{sid}")
+async def refine(sid: str, req: RefineReq):
+    current = store.get_spec(sid)
+    if not current:
+        return JSONResponse({"error": "not found"}, status_code=404)
+    new_sid = str(uuid.uuid4())
+    prompt = f"{current.get('prompt', '')} [Refined: {req.instruction}]".strip()
+    return _sse_response(
+        new_sid,
+        prompt,
+        run_refine_pipeline(
+            current, req.instruction, provider=req.provider, model=req.model, api_key=req.api_key
+        ),
+        parent_id=sid,
+    )
+
+
+@app.get("/api/specs")
+def list_specs(limit: int = 20):
+    return {"specs": store.list_specs(limit=limit)}
 
 
 @app.get("/api/spec/{sid}")
 def get_spec(sid: str):
-    if sid not in MEMORY:
+    spec = store.get_spec(sid)
+    if not spec:
         return JSONResponse({"error": "not found"}, status_code=404)
-    return MEMORY[sid]
+    return spec
+
+
+@app.get("/api/compile/{sid}")
+def compile_target(sid: str, target: str = "langgraph"):
+    spec = store.get_spec(sid)
+    if not spec:
+        return JSONResponse({"error": "not found"}, status_code=404)
+    try:
+        return {"id": sid, "target": target, "code": compilers.compile_spec(spec, target)}
+    except ValueError as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
 
 
 @app.get("/api/export/{sid}")
-def export(sid: str, format: str = "zip"):
-    spec = MEMORY.get(sid)
+def export(sid: str, format: str = "zip", target: str = "langgraph"):
+    spec = store.get_spec(sid)
     if not spec:
         return JSONResponse({"error": "not found"}, status_code=404)
 
@@ -77,18 +156,13 @@ def export(sid: str, format: str = "zip"):
             headers={"Content-Disposition":
                      f'attachment; filename="agent_system_{sid[:8]}.json"'})
 
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("agent.py", spec.get("code", "# no code generated"))
-        z.writestr("spec.json", json.dumps(spec, indent=2))
-        z.writestr("requirements.txt", "langgraph\n")
-        z.writestr("README.md",
-                   f"# Generated Agent System\n\n**Prompt:** "
-                   f"{spec.get('prompt','')}\n\n"
-                   f"Run with: `pip install -r requirements.txt && "
-                   f"python agent.py`\n")
-    buf.seek(0)
+    try:
+        zip_bytes = exporter.build_project_zip(spec, target=target)
+    except ValueError as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+
     return Response(
-        buf.read(), media_type="application/zip",
+        zip_bytes,
+        media_type="application/zip",
         headers={"Content-Disposition":
-                 f'attachment; filename="agent_system_{sid[:8]}.zip"'})
+                 f'attachment; filename="agent_system_{sid[:8]}_{target}.zip"'})

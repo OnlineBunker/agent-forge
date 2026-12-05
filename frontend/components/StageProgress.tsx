@@ -4,13 +4,13 @@ import { Loader2, CheckCircle2, Circle } from "lucide-react";
 const STAGES = [
   { key: "plan", label: "Analyzing & designing architecture" },
   { key: "codegen", label: "Generating agent code" },
-  { key: "simlog", label: "Simulating execution" },
+  { key: "simlog", label: "Sandboxed dry-run" },
 ];
 
 export default function StageProgress({
   status,
 }: {
-  status: Record<string, "running" | "complete" | undefined>;
+  status: Record<string, "running" | "repairing" | "complete" | undefined>;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -20,10 +20,12 @@ export default function StageProgress({
           <div key={s.key} className="flex items-center gap-2 text-xs">
             {st === "complete" ? (
               <CheckCircle2 size={14} className="text-forge-cyan" />
-            ) : st === "running" ? (
+            ) : st === "running" || st === "repairing" ? (
               <Loader2
                 size={14}
-                className="animate-spin text-forge-ember"
+                className={`animate-spin ${
+                  st === "repairing" ? "text-amber-400" : "text-forge-ember"
+                }`}
               />
             ) : (
               <Circle size={14} className="text-forge-dim" />
@@ -32,12 +34,14 @@ export default function StageProgress({
               className={
                 st === "complete"
                   ? "text-gray-300"
+                  : st === "repairing"
+                  ? "text-amber-400"
                   : st === "running"
                   ? "text-forge-molten"
                   : "text-forge-dim"
               }
             >
-              {s.label}
+              {st === "repairing" ? `${s.label} (repairing…)` : s.label}
             </span>
           </div>
         );

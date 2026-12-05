@@ -1,0 +1,37 @@
+[
+  {"id": "devops-01", "domain": "devops", "prompt": "Build an AI agent that summarizes GitHub issues and sends Slack alerts for high-priority bugs."},
+  {"id": "devops-02", "domain": "devops", "prompt": "Create an agent that watches CI/CD build failures, inspects logs, and posts root-cause summaries to Slack."},
+  {"id": "devops-03", "domain": "devops", "prompt": "Build a PR review assistant that checks diffs for security issues and comments on GitHub."},
+  {"id": "devops-04", "domain": "devops", "prompt": "Design an incident response agent that queries error metrics, correlates recent deploys, and pages on-call if critical."},
+  {"id": "devops-05", "domain": "devops", "prompt": "Make an agent that triages Dependabot alerts by severity and opens remediation issues."},
+
+  {"id": "research-01", "domain": "research", "prompt": "Build a research agent that searches the web, summarizes findings, and stores them in a database."},
+  {"id": "research-02", "domain": "research", "prompt": "Create a literature review agent that fetches arXiv papers, extracts key claims, and compiles a markdown report."},
+  {"id": "research-03", "domain": "research", "prompt": "Build a fact-checking agent that verifies claims against multiple web sources and flags low-confidence statements."},
+  {"id": "research-04", "domain": "research", "prompt": "Design a patent scout agent that searches technical filings, clusters overlapping inventions, and emails a digest."},
+  {"id": "research-05", "domain": "research", "prompt": "Make an academic Q&A pipeline that retrieves documents, grades relevance, and re-queries if context is insufficient."},
+
+  {"id": "support-01", "domain": "support", "prompt": "Make an agent that triages customer support tickets by sentiment and routes urgent ones to a human."},
+  {"id": "support-02", "domain": "support", "prompt": "Build an onboarding concierge that answers billing questions from docs and escalates refund requests."},
+  {"id": "support-03", "domain": "support", "prompt": "Create a bug-repro agent that asks clarifying questions, parses stack traces, and creates Jira tickets."},
+  {"id": "support-04", "domain": "support", "prompt": "Design a SLA monitor agent that tracks unresolved tickets and sends escalation alerts before deadlines."},
+  {"id": "support-05", "domain": "support", "prompt": "Build a multilingual support router that detects language, translates queries, and dispatches replies."},
+
+  {"id": "data-01", "domain": "data", "prompt": "Create an agent that scrapes product listings, deduplicates records, and stores clean rows in a database."},
+  {"id": "data-02", "domain": "data", "prompt": "Build an ETL validator agent that checks incoming CSV schemas, quarantines malformed rows, and sends a report."},
+  {"id": "data-03", "domain": "data", "prompt": "Design a news aggregator that scrapes RSS feeds, filters by topic, and publishes a daily Slack digest."},
+  {"id": "data-04", "domain": "data", "prompt": "Make a lead enrichment agent that searches company profiles, scores ICP fit, and updates CRM records."},
+  {"id": "data-05", "domain": "data", "prompt": "Build a changelog tracker that monitors vendor release pages and summarizes breaking changes."},
+
+  {"id": "finance-01", "domain": "finance", "prompt": "Create an agent that monitors competitor pricing and emails me a weekly report."},
+  {"id": "finance-02", "domain": "finance", "prompt": "Build an expense auditor that parses receipts, flags policy violations, and routes anomalies to finance."},
+  {"id": "finance-03", "domain": "finance", "prompt": "Design a cloud cost watchdog that detects spend spikes and alerts engineering leads on Slack."},
+  {"id": "finance-04", "domain": "finance", "prompt": "Make a portfolio news sentinel that tracks SEC filings and summarizes material events."},
+  {"id": "finance-05", "domain": "finance", "prompt": "Build an invoice reconciliation agent that matches POs against PDFs and flags mismatches."},
+
+  {"id": "hitl-01", "domain": "hitl", "prompt": "Build a social media publisher that drafts posts, checks brand guidelines, and waits for human approval before posting."},
+  {"id": "hitl-02", "domain": "hitl", "prompt": "Create a database migration agent that plans schema changes and requires senior engineer sign-off before running."},
+  {"id": "hitl-03", "domain": "hitl", "prompt": "Design an outbound sales emailer that personalizes drafts and pauses for approval on enterprise accounts."},
+  {"id": "hitl-04", "domain": "hitl", "prompt": "Make a production rollback agent that detects error spikes and requests operator confirmation before reverting."},
+  {"id": "hitl-05", "domain": "hitl", "prompt": "Build a contract reviewer that extracts risky clauses and escalates redlines for legal approval."}
+]

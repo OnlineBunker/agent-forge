@@ -18,6 +18,8 @@ export default function Terminal({
 }) {
   const [lines, setLines] = useState<LogLine[]>([]);
   const ref = useRef<HTMLDivElement>(null);
+  const onAgentRef = useRef(onAgent);
+  onAgentRef.current = onAgent;
 
   useEffect(() => {
     if (!sim?.length) {
@@ -27,18 +29,19 @@ export default function Terminal({
     setLines([]);
     let i = 0;
     let alive = true;
+    let timer: ReturnType<typeof setTimeout>;
     const tick = () => {
       if (!alive || i >= sim.length) return;
       const ln = sim[i];
       setLines((l) => [...l, ln]);
-      onAgent?.(ln.agent);
+      onAgentRef.current?.(ln.agent);
       i++;
-      setTimeout(tick, 130 + Math.random() * 360);
+      timer = setTimeout(tick, 130 + Math.random() * 360);
     };
-    const id = setTimeout(tick, 300);
+    timer = setTimeout(tick, 300);
     return () => {
       alive = false;
-      clearTimeout(id);
+      clearTimeout(timer);
     };
   }, [sim]);
 
@@ -49,7 +52,7 @@ export default function Terminal({
   return (
     <div className="flex h-full flex-col bg-black/40">
       <div className="border-b border-forge-line px-3 py-2 font-mono text-[11px] text-forge-dim">
-        ● ● ●  execution — simulated runtime
+        ● ● ●  execution — sandboxed dry-run
       </div>
       <div
         ref={ref}
@@ -59,14 +62,17 @@ export default function Terminal({
           <span className="text-forge-dim">$ waiting for build…</span>
         )}
         {lines.map((l, i) => (
-          <div key={i} className="flex gap-2">
-            <span className="text-forge-dim">{l.ts}</span>
-            <span className="text-forge-ember">
-              [{l.agent}]
-            </span>
-            <span className={COLOR[l.level] || "text-gray-300"}>
-              {l.msg}
-            </span>
+          <div key={i} className="mb-0.5">
+            <div className="flex gap-2">
+              <span className="text-forge-dim">{l.ts}</span>
+              <span className="text-forge-ember">[{l.agent}]</span>
+              <span className={COLOR[l.level] || "text-gray-300"}>{l.msg}</span>
+            </div>
+            {l.state_diff && (
+              <div className="pl-12 text-[10px] text-forge-dim">
+                Δ {JSON.stringify(l.state_diff)}
+              </div>
+            )}
           </div>
         ))}
         {lines.length > 0 && (

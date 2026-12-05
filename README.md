@@ -32,18 +32,18 @@ back to the mock engine.
 
 ## Architecture
 
-```
-┌────────────────────────────────────┐         ┌──────────────────────────────┐
-│   Next.js 14 + Tailwind            │   SSE   │   FastAPI (uvicorn)          │
-│   React Flow + lucide-react        │ ──────▶ │   3-stage pipeline:          │
-│   /  hero  /build  (4-pane UI)     │         │   PLAN → CODEGEN → SIMLOG    │
-└────────────────────────────────────┘         │     ↳ LLM provider OR mock   │
-                                               └──────────────────────────────┘
+```mermaid
+flowchart LR
+    UI["Next.js 14 + React Flow (Dagre)"] -->|SSE / REST| API["FastAPI (main.py)"]
+    API --> ORCH["Orchestrator (orchestrator.py)"]
+    ORCH -->|1. PLAN + Repair Loop| VAL["Pydantic + Graph Validator"]
+    ORCH -->|2. CODEGEN + Repair Loop| AST["AST + Isomorphism Verifier"]
+    ORCH -->|3. DRY-RUN| SBX["Isolated python -I Sandbox"]
+    ORCH -->|Compile Target| CMP["LangGraph / CrewAI / OpenAI Agents / Google ADK"]
+    API --> DB[("SQLite (store.py)")]
 ```
 
-No database. No auth. No persistent state — generated specs live in an
-in-process Python `dict` keyed by UUID. The frontend reads everything over a
-single SSE stream from `POST /api/generate`.
+Specs persist in SQLite (`backend/agent_forge.db`), supporting `/build?id=<sid>` deep-links, run history, and iterative refinement via `POST /api/refine/{sid}`.
 
 ---
 
@@ -52,36 +52,25 @@ single SSE stream from `POST /api/generate`.
 ```
 agent-forge/
 ├── backend/
-│   ├── main.py              FastAPI app, 5 endpoints
-│   ├── orchestrator.py      3-stage async pipeline; provider dispatch
-│   ├── mock_engine.py       Keyword-driven offline generator (demo safety net)
-│   ├── prompts.py           System prompts for PLAN / CODEGEN / SIMLOG
-│   ├── requirements.txt     Pinned Python deps
-│   ├── Dockerfile           python:3.11-slim image
-│   ├── .env.example         Template for provider keys
-│   └── .env                 Your local keys (gitignored)
+│   ├── main.py              FastAPI app, SSE endpoints, export & compile routes
+│   ├── orchestrator.py      Self-healing pipeline, BYOK/Ollama dispatch, telemetry
+│   ├── validator.py         Pydantic v2 schema, BFS graph invariants, AST verifier
+│   ├── sandbox.py           Isolated python -I StateGraph dry-run + state diffs
+│   ├── compilers.py         Multi-framework compiler (LangGraph, CrewAI, OpenAI, ADK)
+│   ├── tools_registry.py    Runnable stdlib tool adapters
+│   ├── exporter.py          9-file project scaffold & zip builder
+│   ├── store.py             SQLite persistence (specs, history)
+│   ├── mock_engine.py       Offline generator & spec refiner
+│   ├── prompts.py           System prompts for PLAN / CODEGEN / REFINE_PLAN
+│   └── tests/test_core.py   Unit, sandbox, compiler, & FastAPI contract tests
+├── eval/
+│   ├── prompts.json         30-prompt multi-domain benchmark dataset
+│   └── run.py               Evaluation harness (writes BENCHMARKS.md)
 ├── frontend/
-│   ├── app/
-│   │   ├── page.tsx         Hero / prompt input
-│   │   ├── build/page.tsx   4-pane builder (tabs · graph · code · terminal)
-│   │   ├── layout.tsx       Root layout, fonts
-│   │   └── globals.css      Forge palette, grid backdrop, scrollbars
-│   ├── components/
-│   │   ├── AgentCards.tsx
-│   │   ├── CodePanel.tsx    Typewriter-effect code viewer
-│   │   ├── Terminal.tsx     Replays simulation log
-│   │   ├── WorkflowGraph.tsx  React Flow with BFS-depth layout
-│   │   ├── StageProgress.tsx
-│   │   └── nodes/CustomNode.tsx
-│   ├── lib/
-│   │   ├── api.ts           SSE reader + export URL helper
-│   │   └── types.ts         Spec / Agent / Tool / WfNode / LogLine
-│   ├── tailwind.config.ts   Forge ember/cyan palette, pop & glow keyframes
-│   ├── next.config.js       Rewrites /api/* → backend
-│   ├── tsconfig.json
-│   └── package.json
-├── run.sh                   Convenience launcher (backend + frontend)
-└── README.md
+│   ├── app/page.tsx         Hero prompt input, provider/BYOK picker, recent runs
+│   ├── app/build/page.tsx   4-pane builder, refine chat, target switcher, history
+│   └── components/          Dagre WorkflowGraph, tabbed CodePanel, dry-run Terminal
+└── .github/workflows/ci.yml GitHub Actions CI (pytest, eval, tsc, next build)
 ```
 
 ---
@@ -319,15 +308,27 @@ Fonts (loaded via Google Fonts in `layout.tsx`):
 
 ## API reference
 
-All endpoints are unauthenticated, CORS-open (`*`), and live under `/api/`.
+All endpoints are CORS-open (`*`) and live under `/api/`:
 
-| Method | Path                          | Returns | Notes |
-|-------:|-------------------------------|---------|-------|
-| GET    | `/api/health`                 | JSON    | `{ok, mode}` — `mode` is the active provider or `"demo (offline mock)"` |
-| GET    | `/api/examples`               | JSON    | List of 4 starter prompts |
-| POST   | `/api/generate`               | SSE     | Body: `{"prompt": "..."}` — streams `data:` events through the 3 stages |
-| GET    | `/api/spec/{sid}`             | JSON    | Full spec for a finished run; 404 if id unknown |
-| GET    | `/api/export/{sid}?format=`   | zip\|json | `format=zip` (default) → `agent.py + spec.json + requirements.txt + README.md`. `format=json` → raw spec |
+| Method | Path | Returns | Notes |
+|-------:|------|---------|-------|
+| GET    | `/api/health` | JSON | `{ok, mode, providers}` |
+| GET    | `/api/examples` | JSON | List of 4 starter prompts |
+| POST   | `/api/generate` | SSE | Body: `{prompt, provider?, model?, api_key?}` (`api_key` is never stored) |
+| POST   | `/api/refine/{sid}` | SSE | Body: `{instruction, provider?, model?, api_key?}` — forks & updates spec |
+| GET    | `/api/specs` | JSON | Recent saved runs (`?limit=20`) |
+| GET    | `/api/spec/{sid}` | JSON | Full spec for a finished run; 404 if id unknown |
+| GET    | `/api/compile/{sid}?target=` | JSON | Compile spec to `langgraph`, `crewai`, `openai_agents`, or `google_adk` |
+| GET    | `/api/export/{sid}?format=&target=` | zip\|json | 9-file runnable project zip for selected `target`, or raw JSON |
+
+### Tests & Benchmarks
+
+```bash
+cd backend && .venv/bin/pytest -v
+python -m eval.run --mode mock
+```
+
+See [BENCHMARKS.md](BENCHMARKS.md) for Phase 0 → verified benchmark metrics.
 
 ### SSE event shape
 

@@ -1,4 +1,39 @@
-export type Stage = "plan" | "codegen" | "simlog" | "done" | "stored";
+export type Stage = "plan" | "codegen" | "simlog" | "done" | "stored" | "error";
+export type FrameworkTarget = "langgraph" | "crewai" | "openai_agents" | "google_adk";
+
+export interface ProviderConfig {
+  provider?: string;
+  model?: string;
+  api_key?: string;
+}
+
+export interface Telemetry {
+  provider: string;
+  model: string;
+  stages: Record<string, { ms: number; tokens: number }>;
+  total_ms: number;
+  total_tokens: number;
+  est_cost_usd: number;
+}
+
+export interface SpecSummary {
+  id: string;
+  prompt: string;
+  created_at: string;
+}
+
+export interface StreamEvent {
+  stage: Stage;
+  status?: "running" | "repairing" | "complete" | "error";
+  data?: Partial<Spec> | null;
+  id?: string;
+  attempt?: number;
+  detail?: string;
+  repairs?: number;
+  fallback?: boolean;
+  warning?: string;
+  error?: string;
+}
 
 export interface Agent {
   id: string;
@@ -32,9 +67,11 @@ export interface LogLine {
   agent: string;
   level: "info" | "success" | "warn" | "tool";
   msg: string;
+  state_diff?: Record<string, any>;
 }
 export interface Spec {
   id?: string;
+  parent_id?: string;
   prompt?: string;
   analysis?: {
     objective: string;
@@ -48,5 +85,7 @@ export interface Spec {
   workflow?: { nodes: WfNode[]; edges: WfEdge[] };
   memory?: { type: string; schema: { key: string; type: string; writtenBy: string }[] };
   code?: string;
+  files?: Record<string, string>;
   simulation?: LogLine[];
+  telemetry?: Telemetry;
 }

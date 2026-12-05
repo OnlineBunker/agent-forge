@@ -23,12 +23,11 @@ const META: Record<string, { icon: any; ring: string; bg: string }> = {
 export default function CustomNode({ data }: { data: any }) {
   const m = META[data.kind] || META.agent;
   const Icon = m.icon;
-  const diamond = data.kind === "decision";
   return (
     <div
       className={`animate-pop rounded-xl border ${m.ring} ${m.bg} ${
         data.active ? "animate-glow" : ""
-      } px-4 py-3 ${diamond ? "rotate-0" : ""}`}
+      } px-4 py-3`}
       style={{ minWidth: 168 }}
     >
       <Handle

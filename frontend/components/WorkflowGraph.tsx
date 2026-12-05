@@ -6,34 +6,29 @@ import ReactFlow, {
   BackgroundVariant,
 } from "reactflow";
 import "reactflow/dist/style.css";
+import dagre from "@dagrejs/dagre";
 import CustomNode from "./nodes/CustomNode";
 import { WfNode, WfEdge } from "@/lib/types";
 
 const nodeTypes = { fx: CustomNode };
+const NODE_W = 210;
+const NODE_H = 76;
 
-/** Greedy layered layout: BFS depth from start = row, siblings spread by col */
 function layout(nodes: WfNode[], edges: WfEdge[]) {
-  const depth: Record<string, number> = {};
-  const start = nodes.find((n) => n.type === "start")?.id || nodes[0]?.id;
-  const adj: Record<string, string[]> = {};
-  edges.forEach((e) => (adj[e.source] ??= []).push(e.target));
-  const q = [start];
-  depth[start] = 0;
-  while (q.length) {
-    const cur = q.shift()!;
-    (adj[cur] || []).forEach((nx) => {
-      if (depth[nx] === undefined) {
-        depth[nx] = depth[cur] + 1;
-        q.push(nx);
-      }
-    });
-  }
-  const perRow: Record<number, number> = {};
+  if (!nodes.length) return [];
+  const g = new dagre.graphlib.Graph();
+  g.setDefaultEdgeLabel(() => ({}));
+  g.setGraph({ rankdir: "TB", nodesep: 50, ranksep: 70 });
+  nodes.forEach((n) => g.setNode(n.id, { width: NODE_W, height: NODE_H }));
+  edges.forEach((e) => {
+    if (g.hasNode(e.source) && g.hasNode(e.target)) {
+      g.setEdge(e.source, e.target);
+    }
+  });
+  dagre.layout(g);
   return nodes.map((n) => {
-    const d = depth[n.id] ?? 0;
-    const col = perRow[d] || 0;
-    perRow[d] = col + 1;
-    return { ...n, _x: 120 + col * 250, _y: 60 + d * 145 };
+    const pos = g.node(n.id);
+    return { ...n, _x: pos.x - NODE_W / 2, _y: pos.y - NODE_H / 2 };
   });
 }
 
