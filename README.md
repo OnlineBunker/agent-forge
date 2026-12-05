@@ -1,14 +1,16 @@
 # Agent Forge — the agent that builds agents
 
 Type a plain-English request and watch a multi-agent system design itself in
-real time: task analysis, agent roles, an animated workflow graph, tool
-selection with rationales, a memory schema, runnable Python scaffolding, and
-a simulated execution trace — all streamed live over Server-Sent Events.
+real time: validated architecture specs, agent roles, a Dagre-laid workflow
+graph, runnable tool adapters, multi-framework Python scaffolding (**LangGraph**,
+**CrewAI**, **OpenAI Agents**, **Google ADK**), iterative refinement, SQLite run
+history, and an isolated sandboxed dry-run trace with live state diffs — all
+streamed over Server-Sent Events.
 
-Runs **fully offline** with an intelligent mock engine if no LLM key is set,
-so the demo never breaks. Drop in a provider key (Groq / Gemini / Anthropic /
-OpenAI) and it switches to real generation. Any LLM failure silently falls
-back to the mock engine.
+Runs **fully offline** with the built-in mock engine when no LLM key is set.
+Drop in a provider key (Groq / Gemini / Anthropic / OpenAI), pass a session-only
+BYOK key in the UI, or point at local **Ollama**. Any LLM failure runs up to 2
+self-repair retries before surfacing an explicit fallback warning.
 
 ---
 
@@ -333,80 +335,56 @@ See [BENCHMARKS.md](BENCHMARKS.md) for Phase 0 → verified benchmark metrics.
 ### SSE event shape
 
 ```jsonc
-{ "stage": "plan",   "status": "running",  "data": null,           "id": "..." }
-{ "stage": "plan",   "status": "complete", "data": { /* spec */ }, "id": "..." }
-{ "stage": "codegen","status": "running",  "data": null,           "id": "..." }
-{ "stage": "codegen","status": "complete", "data": { "code": "..." }, "id": "..." }
-{ "stage": "simlog", "status": "running",  "data": null,           "id": "..." }
-{ "stage": "simlog", "status": "complete", "data": { "simulation": [...] }, "id": "..." }
-{ "stage": "done",   "status": "complete", "data": null,           "id": "..." }
-{ "stage": "stored", "id": "..." }
+{ "stage": "plan",    "status": "running",   "data": null, "id": "..." }
+{ "stage": "plan",    "status": "repairing", "attempt": 1, "detail": "...", "id": "..." }
+{ "stage": "plan",    "status": "complete",  "data": { /* validated spec */ }, "id": "..." }
+{ "stage": "codegen", "status": "running",   "data": null, "id": "..." }
+{ "stage": "codegen", "status": "complete",  "data": { "code": "...", "files": { /* 4 tabs */ } }, "id": "..." }
+{ "stage": "simlog",  "status": "running",   "data": null, "id": "..." }
+{ "stage": "simlog",  "status": "complete",  "data": { "simulation": [/* dry-run + state_diff */] }, "id": "..." }
+{ "stage": "done",    "status": "complete",  "data": { "telemetry": { /* ms, tokens, cost */ } }, "id": "..." }
+{ "stage": "stored",  "id": "..." }
 ```
 
 ---
 
 ## Pipeline stages
 
-The orchestrator (`backend/orchestrator.py`) runs three LLM calls in
-sequence, each in a thread (`asyncio.to_thread`) so the SSE stream stays
-responsive:
+The orchestrator (`backend/orchestrator.py`) runs three verified stages in sequence:
 
-1. **PLAN** — given the user prompt, return a JSON spec: analysis, 3–6
-   agents, tools with rationales, workflow graph (nodes/edges including at
-   least one decision when applicable), and a memory schema. JSON mode is
-   enabled (`response_format=json_object` for OpenAI/Groq,
-   `response_mime_type=application/json` for Gemini).
-2. **CODEGEN** — given the JSON spec, emit a single `agent.py` file using a
-   LangGraph-style structure (`TypedDict` state, one function per agent,
-   `StateGraph` wiring, conditional edges for decisions, tool stubs with
-   docstrings + `TODO` comments).
-3. **SIMLOG** — produce 18–30 simulated log entries (`ts`, `agent`, `level`,
-   `msg`) showing realistic handoffs via memory keys, exactly one warning +
-   recovery, and a final success summary.
-
-The exact prompts are in `backend/prompts.py` — those are the product;
-iterate on them more than the surrounding code.
+1. **PLAN (+ Self-Repair)** — designs the JSON spec (`analysis`, `agents`, `tools`, `workflow`, `memory`) and validates it with Pydantic v2 + BFS graph invariants in `backend/validator.py`. Invalid LLM outputs trigger up to 2 targeted repair retries (`status: "repairing"`) before falling back with a warning.
+2. **CODEGEN (+ Self-Repair)** — generates `agent.py` (with `AgentState`, agent functions, and `add_conditional_edges` for every `decision` node) and verifies AST compilation + spec-to-code graph isomorphism (`validate_code`), emitting `files` (`agent.py`, `tools.py`, `state.py`, `tests/test_workflow.py`).
+3. **DRY-RUN (`simlog`)** — executes the generated `agent.py` inside an isolated `python -I` subprocess (`backend/sandbox.py`, `PATH=""`, 5s timeout, 25-step loop guard) with a `StateGraph` shim, streaming real step timings and per-node `state_diff` entries.
 
 ---
 
 ## The generated zip — what to do with it
 
-The zip contains four files:
+The exported `.zip` (`/api/export/{sid}?target=langgraph|crewai|openai_agents|google_adk`) contains a runnable 9-file project:
 
 ```
-agent.py            LangGraph-style scaffold (one function per agent)
-spec.json           Full plan: agents, tools, workflow, memory schema
-requirements.txt    Just: langgraph
-README.md           Minimal "pip install … && python agent.py"
+agent.py                Compiled multi-agent entrypoint for the selected framework
+tools.py                Runnable stdlib tool adapters + TOOL_REGISTRY
+state.py                TypedDict AgentState matching memory.schema
+tests/test_workflow.py  Pytest smoke test (verifies AST, tools, and graph execution)
+.env.example            Required environment variables for selected tools
+requirements.txt        Target framework + pytest + python-dotenv
+Dockerfile              python:3.12-slim container image
+spec.json               Full validated intermediate representation
+README.md               Target-specific quickstart
 ```
 
-To run as-is:
+To run and test locally:
 
 ```bash
-unzip agent_system_<id>.zip -d my_agent && cd my_agent
+unzip agent_system_<id>_langgraph.zip -d my_agent && cd my_agent
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+pytest -v
 python agent.py
 ```
 
-This will walk the StateGraph and log `[Agent Name] running` for each node,
-then exit. **Every agent body is a stub** with a `TODO` comment — no actual
-tools are implemented. Think of it as `create-next-app` for multi-agent
-systems: the structure is laid out, you fill in the bodies.
-
-To turn the scaffold into a working agent:
-
-1. `pip install` the real SDK for each tool listed in `spec.json` (e.g.
-   `slack-sdk`, `PyGithub`, `openai`).
-2. Replace the `TODO` line in each agent function with the real API calls,
-   writing results into `state[...]` using keys from `spec.json`'s
-   `memory.schema`.
-3. Put secrets (`GITHUB_TOKEN`, `SLACK_BOT_TOKEN`, …) in a `.env` and load
-   with `python-dotenv`.
-4. For any `decision`-type node in `spec.json`, replace the linear
-   `g.add_edge(...)` with `g.add_conditional_edges(...)` returning the next
-   node id.
-5. Swap the dummy `app.invoke({})` for an entrypoint that takes real input.
+`tools.py` ships with working dry-run fallbacks out of the box and switches to live API calls as soon as you populate `.env` (e.g. `GITHUB_TOKEN`, `SLACK_WEBHOOK_URL`, `SMTP_HOST`, `OPENAI_API_KEY`).
 
 ---
 
